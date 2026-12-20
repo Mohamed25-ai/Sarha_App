@@ -81,7 +81,7 @@ export const decodeToken = async ({ authorization, decodeType = TOKEN_ENUM.ACCES
         if (!account) {
             badRequestException({ message: "Token invalid" });
         }
-        if ((account.changeCredentialsTime.getTime() ?? 0) > payload.iat * 1000) {
+        if ((account.changeCredentialsTime?.getTime() ?? 0) > payload.iat * 1000) {
             throw unauthorizedException({
                 message: "Expired login credentials"
             })

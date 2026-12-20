@@ -15,4 +15,7 @@ export const REFRESH_TOKEN_EXPIRES_IN = Number(process.env.REFRESH_TOKEN_EXPIRES
 export const REDIS_URL=process.env.REDIS_URL;
 export const APP_EMAIL=process.env.APP_EMAIL;
 export const APP_PASSWORD=process.env.APP_PASSWORD;
+export const PROFILE_IMAGE_PATH=process.env.PROFILE_IMAGE_PATH;
+export const MESSAGE_ATTACHMENTS_PATH=process.env.MESSAGE_ATTACHMENTS_PATH;
+
 

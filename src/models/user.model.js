@@ -68,24 +68,21 @@ export const userSchema = new mongoose.Schema({
             delete ret.createdAt
             delete ret.updatedAt
             delete ret.role
+            delete ret?.image
             return ret
         }
     }
 });
-
 userSchema.virtual('userName').get(function () {
     return this.firstName + " " + this.lastName;
 });
-
 userSchema.virtual('_gender').get(function () {
     return this.gender === 0 ? "male" : "female";
 });
 userSchema.virtual('_role').get(function () {
     return this.role === 1 ? "admin" : "user";
 });
-
 userSchema.virtual('_phone').get(function () {
     return decryption(this.phone);
 });
-
 export const UserModel = mongoose.models.User || mongoose.model("User", userSchema);

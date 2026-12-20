@@ -9,7 +9,7 @@ import { createOtp } from '../../common/utils/otp.js';
 import { setRedis, getKeyTtl, getRedis, deleteRedis, getPrefixKeys } from './../../common/services/index.js';
 import { UserEmailKey } from '../../common/utils/email/otpEmail.service.js';
 import { EMAIL_SUBJECT_ENUM } from '../../common/enum/user.enum.js';
-import { REVOKE_TOKEN_ENUM} from '../../common/enum/security.enum.js';
+import { REVOKE_TOKEN_ENUM } from '../../common/enum/security.enum.js';
 
 
 const sendPasswordResetOtp = async ({ approach, email, subjectKey, subjectTrialsKey, maxTrials }) => {
@@ -63,6 +63,7 @@ const sendPasswordResetOtp = async ({ approach, email, subjectKey, subjectTrials
         title: approach
     });
 };
+
 const verifyOtp = async ({ email, otp, subjectKey }) => {
     const otpKey = UserEmailKey({ email: email, subject: subjectKey });
     const storedOtp = await getRedis({
@@ -71,22 +72,25 @@ const verifyOtp = async ({ email, otp, subjectKey }) => {
     if (!storedOtp) {
         badRequestException({ message: "Invalid otp" })
     }
-    const isValidOtp = await compareHash(otp.toString(),storedOtp);
+    const isValidOtp = await compareHash(otp.toString(), storedOtp);
     if (!isValidOtp) {
         badRequestException({ message: "Invalid otp" })
     }
     return true
 };
-export const signupService = async (inputs) => {
 
-    const { firstName, lastName, email, password } = inputs || {};
-
+export const signupService = async (req) => {
+    const { firstName, lastName, email, password } = req.body || {};
+    const { buffer } = req.file || {};
+    let profileImage;
+    if (buffer) {
+        profileImage = req.finalPath;
+    }
     if (!firstName || !lastName || !email || !password) {
         badRequestException({
             message: "First name, last name, email and password are required"
         });
     }
-
     const isEmailExist = await findOne({
         model: UserModel,
         filter: { email }
@@ -97,8 +101,8 @@ export const signupService = async (inputs) => {
         });
     }
     const hashedPassword = await hash(password);
-    const phone = inputs.phone
-        ? await encryption(inputs.phone)
+    const phone = req.body.phone
+        ? await encryption(req.body.phone)
         : undefined;
     const create = await createOne({
         model: UserModel,
@@ -107,10 +111,10 @@ export const signupService = async (inputs) => {
             lastName,
             email,
             password: hashedPassword,
-            ...(phone && { phone })
+            ...(phone && { phone }),
+            ...(buffer && { image: profileImage })
         }
     });
-
     const otp = createOtp();
 
     const otpKey = UserEmailKey({
@@ -180,6 +184,7 @@ export const confirmEmailService = async (inputs) => {
     });
     return true
 };
+
 export const logInService = async (inputs) => {
     const { email, password } = inputs || {};
     if (!email || !password) {
@@ -207,7 +212,8 @@ export const logInService = async (inputs) => {
         }
     })
     return loginCredentials;
-}
+};
+
 export const resendConfirmEmailOtpService = async (inputs) => {
     const { email } = inputs || {};
     if (!email) {
@@ -367,6 +373,7 @@ export const logoutService = async ({ user, payload }, inputs) => {
             break;
     }
 };
+
 export const changePasswordService = async (inputs) => {
     const { email } = inputs || {};
     if (!email) {
@@ -380,7 +387,8 @@ export const changePasswordService = async (inputs) => {
         maxTrials: 3
     })
 };
-export const confirmChangePasswordService = async ({inputs,authUser}) => {
+
+export const confirmChangePasswordService = async ({ inputs, authUser }) => {
     const { otp, email, oldPassword, newPassword } = inputs;
     if (!otp || !email || !oldPassword || !newPassword) {
         badRequestException({ message: "Email, otp, old password and new password  are required" });
@@ -396,7 +404,7 @@ export const confirmChangePasswordService = async ({inputs,authUser}) => {
     }
     const user = await findOne({
         model: UserModel, filter: {
-            _id:authUser._id,
+            _id: authUser._id,
             confirmEmail: true
         }
     });

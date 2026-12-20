@@ -5,7 +5,7 @@ export const GLOBAL_APP_ERROR = ({
   throw new Error(message, options);
 };
 
-export const conflictException = ({ message = "Conflict Error", extra }) => {
+export const conflictException = ({ message = "Conflict Error", extra={} }={}) => {
   GLOBAL_APP_ERROR({
     message,
     options: {
@@ -13,7 +13,7 @@ export const conflictException = ({ message = "Conflict Error", extra }) => {
     },
   });
 };
-export const notFoundException = ({ message = "Not Found Error", extra }) => {
+export const notFoundException = ({ message = "Not Found Error", extra={} }) => {
   GLOBAL_APP_ERROR({
     message,
     options: {

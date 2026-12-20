@@ -11,6 +11,13 @@ const passwordSchema = z.string()
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*(?:\d|\W)).{8,}$/,
         "Password must contain at least 8 characters, including one uppercase letter, one lowercase letter, and one number or special character"
     );
+const fileSchema = z.object({
+    fieldname: z.string(),
+    originalname: z.string(),
+    mimetype: z.string(),
+    size: z.number(),
+    buffer: z.instanceof(Buffer).optional(),
+})
 const otpSchema = z.string()
     .length(6, {
         message: "OTP must be exactly 6 digits"
@@ -45,12 +52,16 @@ const signUpSchema = loginSchema.safeExtend({
         .regex(/^01[0125]\d{8}$/, "Invalid Egyptian phone number")
         .optional(),
 
-    gender: z.union([
-        z.literal(GENDER_ENUM.MALE),
-        z.literal(GENDER_ENUM.FEMALE),
-    ], {
-        error: "Gender must be 0 or 1",
-    }).optional(),
+    gender: z.coerce.number()
+        .pipe(
+            z.union([
+                z.literal(GENDER_ENUM.MALE),
+                z.literal(GENDER_ENUM.FEMALE),
+            ], {
+                error: "Gender must be 0 or 1",
+            })
+        )
+        .optional(),
 
     confirmPassword: z.string({
         error: "Confirm password is required",
@@ -114,6 +125,7 @@ export const login = z.object({
 
 export const signUp = z.object({
     body: signUpSchema,
+    file: fileSchema.optional(),
 });
 
 export const forgetPassword = z.object({
@@ -122,9 +134,9 @@ export const forgetPassword = z.object({
 export const confirmForgetPassword = z.object({
     body: confirmForgetPasswordSchema
 })
-export const changePassword=z.object({
-    body:changePasswordSchema
+export const changePassword = z.object({
+    body: changePasswordSchema
 })
-export const confirmChangePassword=z.object({
-    body:confirmChangePasswordSchema
+export const confirmChangePassword = z.object({
+    body: confirmChangePasswordSchema
 })

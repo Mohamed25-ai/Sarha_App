@@ -2,7 +2,9 @@ import { Router } from "express";
 import { authentication } from "../../middleware/authentication.middleware.js";
 import { getUserProfile, updateUserService, uploadFileService } from "./user.service.js";
 import { successResponse } from "../../common/utils/success.response.js";
-import { localFileUpload, MULTER_VALIDATIONS, processMulterUpload } from "../../common/utils/multer/local.multer.js";
+import { MULTER_VALIDATIONS} from "../../common/utils/multer/local.multer.js";
+import { uploadMulterMiddleware } from "../../middleware/multer.middleware.js";
+import { localFileUpload } from './../../middleware/multer.middleware.js';
 
 const router = Router();
 router.get('/profile', authentication(), async (req, res, next) => {
@@ -14,12 +16,12 @@ router.put('/update-user', authentication(), async (req, res, next) => {
     return successResponse({ res, data, status: 200 });
 })
 router.post('/upload-file',
-    localFileUpload({validation:MULTER_VALIDATIONS.image})
-    // .array("profileImage",2),
-    // .single("profileImage"),
-    .fields([{name:"profileImage",maxCount:"2"},{name:"cover",maxCount:"2"}]),
-    processMulterUpload({validation:MULTER_VALIDATIONS.image})
-    , async (req, res, next) => {
+    uploadMulterMiddleware({
+        multerMiddleware:localFileUpload({validation:MULTER_VALIDATIONS.image}).single("profileImage"),
+        validation:MULTER_VALIDATIONS.image,
+    })
+    ,
+    async (req, res, next) => {
         await uploadFileService(req)
         return successResponse({ res, status: 200 });
 

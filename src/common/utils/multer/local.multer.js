@@ -3,8 +3,8 @@ import { fileTypeFromBuffer } from "file-type";
 import { unlink, mkdir, writeFile } from "fs/promises";
 import multer from "multer";
 import { resolve } from "path";
-export const MULTER_VALIDATIONS={
-    image:['image/png','image/jpeg','image/jpg']
+export const MULTER_VALIDATIONS = {
+    image: ['image/png', 'image/jpeg', 'image/jpg']
 }
 const processFile = async ({
     file,
@@ -18,16 +18,16 @@ const processFile = async ({
     await mkdir(resolve(`./assets/${customPath}`), {
         recursive: true
     });
-    const uniquePath = `./assets${customPath}/${randomUUID()}.${result.ext}`;
-    await writeFile(resolve(uniquePath), file.buffer);
-    return uniquePath;
+    const uniquePath = `assets${customPath}/${randomUUID()}.${result.ext}`;
+    await writeFile(resolve(process.cwd(),`${uniquePath}`), file.buffer);
+    return "/"+uniquePath;
 };
 
-const processFiles = async ({ files, validation = [] }) => {
+const processFiles = async ({ files, validation = [],customPath }) => {
     const uploaded = [];
     try {
         for (const file of files) {
-            const upload = await processFile({ file, validation });
+            const upload = await processFile({ file, validation,customPath });
             uploaded.push(upload);
         }
         return uploaded;
@@ -39,13 +39,14 @@ const processFiles = async ({ files, validation = [] }) => {
     }
 };
 
-const processFields = async ({ fields = {}, validation = [] }) => {
+const processFields = async ({ fields = {},customPath, validation = [] }) => {
     const assets = [];
     try {
         for (const field of Object.keys(fields)) {
             const files = await processFiles({
                 files: fields[field],
-                validation
+                validation,
+                customPath
             });
             assets.push({ field, files });
         }
@@ -63,44 +64,32 @@ const processFields = async ({ fields = {}, validation = [] }) => {
     }
 };
 
-export const localFileUpload=({validation=[],maxSize=5}={})=>{
-    const storage=multer.memoryStorage();
-    function fileFilter(req,file,cb){
-        if(validation.includes(file.mimetype)){
-            cb(null,true)
-        }else{
-            cb(new Error("invalid file format"),false)
+
+export const processMulterUpload =async ({ req,customPath,validation=[] } = {}) => {
+    try {
+        if (req.file) {
+            const finalPath = await processFile({
+                file: req.file,
+                validation,
+                customPath
+            });
+            req.finalPath = finalPath;
+        } else if (Array.isArray(req.files)) {
+            const finalPath = await processFiles({
+                files: req.files,
+                validation,
+                customPath
+            });
+            req.finalPath = finalPath;
+        } else if (req.files && typeof req.files === "object") {
+            const finalPath = await processFields({
+                fields: req.files,
+                validation,
+                customPath
+            });
+            req.finalPath = finalPath;
         }
+    } catch (error) {
+        throw new Error(error.message,{cause:{status:400}});
     }
-    return multer({fileFilter,storage,limits:{maxSize:maxSize*1024*1024}})
-}
-export const processMulterUpload = ({ validation = [] } = {}) => {
-    return async (req, res, next) => {
-        try {
-            if (req.file) {
-                const finalPath = await processFile({
-                    file: req.file,
-                    validation
-                });
-                req.finalPath = finalPath;
-            } else if (Array.isArray(req.files)) {
-                const finalPath = await processFiles({
-                    files: req.files,
-                    validation
-                });
-                req.finalPath = finalPath;
-            } else if (req.files && typeof req.files === "object") {
-                const finalPath = await processFields({
-                    fields: req.files,
-                    validation
-                });
-                req.finalPath = finalPath;
-            }
-
-            return next();
-
-        } catch (error) {
-            return next(error);
-        }
-    };
 };

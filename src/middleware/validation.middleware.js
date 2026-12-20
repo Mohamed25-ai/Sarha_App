@@ -6,22 +6,20 @@ export const validation = (schema) => {
             body: req.body,
             headers: req.headers,
             query: req.query,
-            params: req.params
+            params: req.params,
+            file: req.file,
+            files: req.files
         });
-        // console.log("validationRes", validationRes)
-        // console.log("validationRes", validationRes.error)
         if (!validationRes.success) {
-            throw badRequestException({
+            badRequestException({
                 message: validationRes.error.issues[0].message,
-                options: {
-                    cause: {
-                        status: 400,
-                        error: validationRes.error.issues,
-                    },
+                extra: {
+                    error: validationRes.error.issues,
                 },
             });
         }
         req.validate = validationRes.data;
+        req.validate.fileValidate = validationRes.data.file
         next()
     }
 }

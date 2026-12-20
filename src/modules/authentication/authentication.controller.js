@@ -3,21 +3,38 @@ import {
     confirmEmailService, logInService, resendConfirmEmailOtpService,
     forgetPasswordService, rotateTokenService, signupService,
     confirmForgetPassword, logoutService, changePasswordService,
-    confirmChangePasswordService
+    confirmChangePasswordService,
 } from "./authentication.service.js";
 import { successResponse } from '../../common/utils/index.js'
 import { authentication } from "../../middleware/authentication.middleware.js";
 import { TOKEN_ENUM } from "../../common/enum/security.enum.js";
 import * as validators from "./authentication.validation.js";
 import { validation } from "../../middleware/validation.middleware.js";
+import { localFileUpload, uploadMulterMiddleware } from "../../middleware/multer.middleware.js";
+import { MULTER_VALIDATIONS } from "../../common/utils/multer/local.multer.js";
+import { badRequestException } from "../../common/exceptions/error.exception.js";
+import { PROFILE_IMAGE_PATH } from "../../config/env.config.js";
 
 
 
 const router = Router();
-router.post('/sign-up', validation(validators.signUp), async (req, res, next) => {
-    const data = await signupService(req.validate.body);
-    return successResponse({ res, status: 201, message: "Done, please confirm your email" });
-})
+router.post('/sign-up', (req, res, next) => {
+    if (!req.is("multipart/form-data")) {
+        badRequestException({ message: "invalid data format" });
+    }
+    next();
+}, uploadMulterMiddleware({
+    isRequired: false,
+    customPath: PROFILE_IMAGE_PATH,
+    multerMiddleware: localFileUpload({
+        validation: MULTER_VALIDATIONS.image
+    }).single("profileImage"),
+    validation: MULTER_VALIDATIONS.image,
+}), validation(validators.signUp),
+    async (req, res, next) => {
+        const data = await signupService(req);
+        return successResponse({ res, status: 201, message: "Done, please confirm your email" });
+    })
 router.post('/login', validation(validators.login), async (req, res, next) => {
     const data = await logInService(req.body);
     return successResponse({ res, data, status: 200 });
@@ -46,14 +63,28 @@ router.post('/logout', authentication(), async (req, res, next) => {
     const data = await logoutService(req, req.body);
     return successResponse({ res })
 })
-router.patch('/change-password',validation(validators.changePassword) ,authentication(), async (req, res, next) => {
+router.patch('/change-password', validation(validators.changePassword), authentication(), async (req, res, next) => {
     const data = await changePasswordService(req.body);
     return successResponse({
         res, data, message: "Change password OTP sent successfully"
     })
 })
-router.patch('/confirm-change-password',validation(validators.confirmChangePassword) ,authentication(), async (req, res, next) => {
-    const data = await confirmChangePasswordService({inputs:req.body,authUser:req.user});
+router.patch('/confirm-change-password', validation(validators.confirmChangePassword), authentication(), async (req, res, next) => {
+    const data = await confirmChangePasswordService({ inputs: req.body, authUser: req.user });
     return successResponse({ res, message: "Password changed successfully" });
 })
+
+router.get('/me', authentication(), async (req, res, next) => {
+    const profileImagePath = req.user.image ?? "";
+    const imagePath = profileImagePath
+        ? `${req.protocol}://${req.get('host')}${profileImagePath}`
+        : "";
+    const userData = req.user.toJSON()
+    const data = {
+        ...userData,
+        profileImage: imagePath
+    }
+    return successResponse({ res, data: data })
+})
+
 export default router;
