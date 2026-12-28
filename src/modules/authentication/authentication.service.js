@@ -2,8 +2,7 @@ import { badRequestException, conflictException, notFoundException, unauthorized
 import { createOne, findOne } from '../../common/repository/index.js'
 import { compareHash, createLoginCredentials, createLogoutCredentials, encryption, hash, revokeTokenBaseKey, revokeTokenKey } from '../../common/security/index.js';
 import { UserModel } from '../../models/user.model.js';
-import { ACCESS_TOKEN_EXPIRES_IN, REFRESH_TOKEN_EXPIRES_IN }
-    from '../../config/env.config.js';
+import { ACCESS_TOKEN_EXPIRES_IN}from '../../config/env.config.js';
 import { emailEvent } from '../../common/utils/email/email.event.js';
 import { createOtp } from '../../common/utils/otp.js';
 import { setRedis, getKeyTtl, getRedis, deleteRedis, getPrefixKeys } from './../../common/services/index.js';

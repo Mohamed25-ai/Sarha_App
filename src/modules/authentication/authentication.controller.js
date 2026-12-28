@@ -14,6 +14,7 @@ import { localFileUpload, uploadMulterMiddleware } from "../../middleware/multer
 import { MULTER_VALIDATIONS } from "../../common/utils/multer/local.multer.js";
 import { badRequestException } from "../../common/exceptions/error.exception.js";
 import { PROFILE_IMAGE_PATH } from "../../config/env.config.js";
+import { mergeHostToPath } from "../../common/utils/files.helper.js";
 
 
 
@@ -47,7 +48,7 @@ router.patch('/resend-confirm-email', async (req, res, next) => {
     const data = await resendConfirmEmailOtpService(req.body);
     return successResponse({ res, status: 200 });
 })
-router.post('/rotate-token', authentication({ authType: TOKEN_ENUM.REFRESH_TOKEN }), async (req, res, next) => {
+router.post('/refresh-token', authentication({ authType: TOKEN_ENUM.REFRESH_TOKEN }), async (req, res, next) => {
     const data = await rotateTokenService({ user: req.user, payload: req.payload })
     return successResponse({ res, data, status: 200 })
 })
@@ -76,13 +77,10 @@ router.patch('/confirm-change-password', validation(validators.confirmChangePass
 
 router.get('/me', authentication(), async (req, res, next) => {
     const profileImagePath = req.user.image ?? "";
-    const imagePath = profileImagePath
-        ? `${req.protocol}://${req.get('host')}${profileImagePath}`
-        : "";
     const userData = req.user.toJSON()
     const data = {
         ...userData,
-        profileImage: imagePath
+        ...(profileImagePath&&{profileImage:mergeHostToPath(req.protocol,req.get('host'),[profileImagePath])})
     }
     return successResponse({ res, data: data })
 })

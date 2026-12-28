@@ -31,10 +31,10 @@ export const findById = async ({ model, id, options = {}, select = '' } = {}) =>
 };
 
 export const find = async ({
+    model,
     filter,
     options,
-    select,
-    model
+    select
 } = {}) => {
     const doc = model.find(filter || {}).select(select || "");
     if (options?.populate) {
@@ -65,6 +65,8 @@ export const paginate = async ({
 } = {}) => {
     let docsCount = undefined;
     let pages = undefined;
+    let hasNext=false;
+    let hasPrevious=false
     if (page !== "all") {
         page = Math.floor(page < 1 ? 1 : page);
         options.limit = Math.floor(size < 1 || !size ? 5 : size);
@@ -72,6 +74,8 @@ export const paginate = async ({
 
         docsCount = await model.countDocuments(filter);
         pages = Math.ceil(docsCount / options.limit);
+        hasNext = page < pages;
+        hasPrevious = page > 1 && page<=pages;
     }
     const result = await find({ model, filter, select, options });
     return {
@@ -79,6 +83,8 @@ export const paginate = async ({
         limit: options.limit,
         pages,
         currentPage: page !== "all" ? page : undefined,
+        hasNext,
+        hasPrevious,
         result,
     };
 };
@@ -110,7 +116,7 @@ export const findByIdAndUpdate = async ({ model, id, fields, options = {}, selec
         {
             ...fields,
             $inc: { __V: 1 }
-        },options
-        )
+        }, options
+    )
         .select(select || "");
 };

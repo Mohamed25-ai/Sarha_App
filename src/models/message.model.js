@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { SENDER_TYPE_ENUM } from "../common/enum/message.enum.js";
 
 const messageSchema = new mongoose.Schema({
     content: {
@@ -9,14 +10,19 @@ const messageSchema = new mongoose.Schema({
     },
     attachments: [String],
     receiverId: {
-        type: mongoose.ObjectId,
+        type:mongoose.ObjectId,
         ref: "User",
         required: true
     },
     senderId: {
-        type: mongoose.ObjectId,
+        type:mongoose.ObjectId,
         ref: "User",
-    }
+    },
+    senderType:{
+        type:String,
+        enum:Object.values(SENDER_TYPE_ENUM),
+        default:SENDER_TYPE_ENUM.GUEST
+    },
 }, {
     strict: true,
     validateBeforeSave: true,
@@ -28,6 +34,12 @@ const messageSchema = new mongoose.Schema({
     },
     toJSON: {
         virtuals: true,
+        transform(doc,ret){
+            delete ret.id
+            delete ret.createdAt
+            delete ret.updatedAt
+            delete ret.__v
+        }
     }
 });
 
