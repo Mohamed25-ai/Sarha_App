@@ -1,5 +1,5 @@
 import express from 'express';
-import router from './modules/user/user.controller.js';
+import router from './routes.js';
 import { generateLimiter } from './common/utils/limiter.js';
 import { bootstrapDb } from './db/db.connection.js';
 import { connectRedis } from './db/redis.connection.js';
