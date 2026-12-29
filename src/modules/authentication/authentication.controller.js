@@ -40,7 +40,6 @@ router.post('/sign-up', (req, res, next) => {
         return successResponse({ res, status: 201, message: "Done, please confirm your email" });
     })
 router.post('/login',loginLimiter, validation(validators.login), async (req, res, next) => {
-    // console.log(req.rateLimit)
     const data = await logInService(req.body);
     await deleteRedis({keys:[req.rateLimit.key]})
     return successResponse({ res, data, status: 200 });
