@@ -3,7 +3,7 @@ import { authenticationController, messageController, userController } from './m
 
 
 
-export const router=Router();
+export const router=Router({strict:true,caseSensitive:true});
 router.use('/auth',authenticationController)
 router.use('/user',userController)
 router.use('/message',messageController)

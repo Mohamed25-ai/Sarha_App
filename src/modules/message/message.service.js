@@ -18,24 +18,29 @@ export const createMessage = async ({
     const { receiverId, content, senderId } = body || {};
 
     if (!receiverId) {
+
         throw badRequestException({
             message: "Receiver id is required"
         });
     }
 
     if (!content?.trim() && files.length === 0) {
+
         throw badRequestException({
             message: "You must add content or attachment"
         });
     }
     if (user) {
         if (!senderId) {
+
             throw badRequestException({
                 message: "Sender id is required for authorized users"
             });
         }
 
-        if (user._id.toString() !== senderId.toString()) {
+        if (user._id?.toString() !== senderId?.toString()) {
+
+
             throw badRequestException({
                 message: "Invalid sender id"
             });
@@ -48,6 +53,7 @@ export const createMessage = async ({
     });
 
     if (!isReceiverExist) {
+        await cleanupUploadedFiles(filesPaths)
         throw badRequestException({
             message: "Invalid receiver id"
         });
@@ -70,10 +76,10 @@ export const createMessage = async ({
         model: MessageModel,
         data: payload
     });
-    const attachedData=data.map((data)=>{
+    const attachedData = data.map((data) => {
         return {
             ...data.toJSON(),
-            ...(data.attachments.length>0&&{attachments:mergeHostToPath(protocol,host,data.attachments)})
+            ...(data.attachments.length > 0 && { attachments: mergeHostToPath(protocol, host, data.attachments) })
         }
     })
     return attachedData

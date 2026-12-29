@@ -17,6 +17,7 @@ export const validation = (schema) => {
                     error: validationRes.error.issues,
                 },
             });
+            next(new Error(validationRes.error.issues[0].message))
         }
         req.validate = validationRes.data;
         req.validate.fileValidate = validationRes.data.file

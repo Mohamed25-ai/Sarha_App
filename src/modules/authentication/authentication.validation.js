@@ -99,7 +99,8 @@ const confirmForgetPasswordSchema = z.strictObject({
 });
 const changePasswordSchema = z.strictObject({
     email: emailSchema
-})
+});
+
 const confirmChangePasswordSchema = z.strictObject({
     email: emailSchema,
     otp: otpSchema,

@@ -17,7 +17,12 @@ export const getRedis = async ({ key } = {}) => {
 export const existRedis = async ({ key } = {}) => {
     return await redisClient.exists(key);
 };
-
+export const incrRedis=async({key}={})=>{
+    return await redisClient.incr(key)
+};
+export const decrRedis=async({key})=>{
+    return await redisClient.decr(key)
+};
 export const updateRedis = async ({ key, value, ttl = undefined } = {}) => {
     if (!await existRedis({ key })) {
         return false

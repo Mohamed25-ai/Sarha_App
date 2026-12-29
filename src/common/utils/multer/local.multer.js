@@ -80,14 +80,14 @@ export const processMulterUpload =async ({ req,customPath,validation=[] } = {}) 
                 validation,
                 customPath
             });
-            req.finalPath = finalPath;
+            req.finalPaths = finalPath;
         } else if (req.files && typeof req.files === "object") {
             const finalPath = await processFields({
                 fields: req.files,
                 validation,
                 customPath
             });
-            req.finalPath = finalPath;
+            req.finalPaths = finalPath;
         }
     } catch (error) {
         throw new Error(error.message,{cause:{status:400}});

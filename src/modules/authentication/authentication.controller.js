@@ -15,10 +15,13 @@ import { MULTER_VALIDATIONS } from "../../common/utils/multer/local.multer.js";
 import { badRequestException } from "../../common/exceptions/error.exception.js";
 import { PROFILE_IMAGE_PATH } from "../../config/env.config.js";
 import { mergeHostToPath } from "../../common/utils/files.helper.js";
+import { generateLimiter } from "../../common/utils/limiter.js";
+import { deleteRedis } from "../../common/services/cache.service.js";
 
 
 
 const router = Router();
+const loginLimiter=generateLimiter({apiName:"login",limit:5,ttl:5,skipSuccessfulRequests:true,standardHeaders:"draft-8"})
 router.post('/sign-up', (req, res, next) => {
     if (!req.is("multipart/form-data")) {
         badRequestException({ message: "invalid data format" });
@@ -36,8 +39,10 @@ router.post('/sign-up', (req, res, next) => {
         const data = await signupService(req);
         return successResponse({ res, status: 201, message: "Done, please confirm your email" });
     })
-router.post('/login', validation(validators.login), async (req, res, next) => {
+router.post('/login',loginLimiter, validation(validators.login), async (req, res, next) => {
+    // console.log(req.rateLimit)
     const data = await logInService(req.body);
+    await deleteRedis({keys:[req.rateLimit.key]})
     return successResponse({ res, data, status: 200 });
 })
 router.patch('/confirm-email', async (req, res, next) => {
