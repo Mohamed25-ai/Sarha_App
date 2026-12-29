@@ -51,5 +51,6 @@ export const bootstrap = async () => {
     res.status(404).json({ message: "Route not found" });
   });
 };
+bootstrap();
 // for vercel
 export default app
